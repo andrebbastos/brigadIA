@@ -1,0 +1,37 @@
+# Blueprint do Render: cria a API (Flask + Gunicorn) e um banco PostgreSQL gratuito.
+# No Render: New > Blueprint > escolha este repositório. Ele pedirá as chaves do Groq e do Gemini.
+services:
+  - type: web
+    name: brigadia-api
+    runtime: python
+    plan: free
+    rootDir: backend
+    # Instala o uv e as dependências exatamente como no uv.lock
+    buildCommand: pip install uv && python -m uv sync --frozen --no-dev --python "$(which python)"
+    startCommand: .venv/bin/gunicorn -c gunicorn.conf.py app:app
+    healthCheckPath: /api/health
+    envVars:
+      - key: AI_PROVIDER
+        value: groq
+      - key: GROQ_API_KEY
+        sync: false            # o Render pede o valor na criação (não fica no GitHub)
+      - key: GEMINI_API_KEY
+        sync: false
+      - key: GROQ_MODEL
+        value: openai/gpt-oss-120b
+      - key: GEMINI_MODEL
+        value: gemini-2.5-flash
+      - key: SECRET_KEY
+        generateValue: true    # o Render gera uma chave secreta aleatória
+      - key: CORS_ORIGINS
+        value: "*"             # depois de publicar, troque pela URL do GitHub Pages
+      - key: UV_PYTHON_DOWNLOADS
+        value: never
+      - key: DATABASE_URL      # banco que guarda usuários e chats entre reinícios
+        fromDatabase:
+          name: brigadia-db
+          property: connectionString
+
+databases:
+  - name: brigadia-db
+    plan: free
