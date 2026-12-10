@@ -3,7 +3,7 @@
    ========================================================================= */
 
 // Link da API do backend publicada no Render. Troque pela URL do SEU serviço depois do deploy.
-const API_URL = "https://brigadia-api.onrender.com";
+const API_URL = "https://brigadia.onrender.com";
 
 // Backend rodando no seu computador (uv run python app.py).
 const API_LOCAL = "http://127.0.0.1:5000";
