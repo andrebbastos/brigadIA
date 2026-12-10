@@ -12,9 +12,7 @@ const API_LOCAL = "http://127.0.0.1:5000";
 //  - Live Server, localhost ou arquivo no PC  -> backend local
 //  - endereço do próprio Render (o backend também entrega o site) -> o mesmo endereço
 //  - GitHub Pages ou outro site               -> API_URL
-const API = /^(localhost|127\.0\.0\.1|\[::1\]|)$/.test(location.hostname) ? API_LOCAL
-  : location.hostname.endsWith(".onrender.com") ? location.origin
-  : API_URL;
+const API = API_URL;
 
 (function () {
   "use strict";
