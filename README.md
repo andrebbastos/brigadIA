@@ -84,30 +84,36 @@ Senha dos demais usuários: mínimo 8 caracteres, com letra maiúscula, número 
 5. Senhas com hash, login com bloqueio após 5 erros, token assinado com validade de 7 dias, limite de 15 perguntas por minuto.
 6. As chaves ficam só no `.env` (backend). O frontend nunca vê as chaves.
 
-## 4. Deploy do backend no Render
+## 4. Deploy no Render (backend + site no mesmo endereço)
 
-1. Suba o projeto para um repositório no GitHub (o `.gitignore` já impede o envio do `.env`).
-2. No Render: **New → Blueprint** → escolha o repositório. Ele lê o `render.yaml` e cria:
-   - o serviço web `brigadia-api` (Python, pasta `backend`, Gunicorn);
+1. Suba o projeto para um repositório no GitHub (o `.gitignore` já impede o envio do `.env`). Pode ser **privado**.
+2. Crie a conta em https://render.com entrando **com o GitHub** e libere o acesso ao repositório.
+3. No Render: **New → Blueprint** → escolha o repositório → **Connect**. Ele lê o `render.yaml` e cria:
+   - o serviço web `brigadia-api` (Python + Gunicorn, dependências pelo uv);
    - o banco PostgreSQL gratuito `brigadia-db` (guarda usuários e chats).
-3. Preencha `GROQ_API_KEY` e `GEMINI_API_KEY` quando o Render pedir. `SECRET_KEY` é gerada sozinha.
-4. Ao terminar, teste `https://SEU-SERVICO.onrender.com/api/health`.
-5. Copie a URL e cole em `frontend/js/app.js`, na primeira constante:
+4. Preencha `GROQ_API_KEY` e `GEMINI_API_KEY` quando o Render pedir e clique em **Deploy Blueprint**. `SECRET_KEY` é gerada sozinha.
+5. Quando o serviço ficar **Live**, abra `https://SEU-SERVICO.onrender.com`. O próprio backend entrega o site, então o chatbot já funciona nesse endereço.
+6. Teste da API: `https://SEU-SERVICO.onrender.com/api/health` deve responder `{"status":"ok"}`.
+
+Observações do plano gratuito:
+- O serviço "dorme" após 15 min sem uso. A primeira abertura leva até ~1 min (o site mostra "Acordando o servidor...").
+- O PostgreSQL gratuito do Render expira após 30 dias. Sem banco, o backend usa SQLite, que é apagado a cada reinício.
+- Cada push na branch `main` faz um novo deploy automático.
+
+## 5. (Opcional) Publicar o frontend no GitHub Pages
+
+Só é preciso se quiser o site também em `github.io`. Em repositório **privado**, o GitHub Pages exige GitHub Pro (estudantes ganham pelo GitHub Education).
+
+1. Cole a URL do Render em `frontend/js/app.js`, na primeira constante:
 
 ```js
 const API_URL = "https://SEU-SERVICO.onrender.com";
 ```
 
-Observações do plano gratuito:
-- O serviço "dorme" após 15 min sem uso. A primeira abertura leva até ~1 min (o site mostra "Acordando o servidor...").
-- O PostgreSQL gratuito do Render expira após 30 dias. Sem banco, o backend usa SQLite, que é apagado a cada reinício.
-
-## 5. Publicar o frontend no GitHub Pages
-
-1. No repositório: **Settings → Pages → Source: GitHub Actions**.
-2. Faça push na branch `main`. O workflow `.github/workflows/pages.yml` publica a pasta `frontend/`.
-3. O site fica em `https://SEU-USUARIO.github.io/NOME-DO-REPO/`.
-4. No Render, troque `CORS_ORIGINS` de `*` para `https://SEU-USUARIO.github.io` (mais seguro).
+2. No repositório: **Settings → Pages → Source: GitHub Actions**.
+3. Faça push na branch `main`. O workflow `.github/workflows/pages.yml` publica a pasta `frontend/`.
+4. O site fica em `https://SEU-USUARIO.github.io/NOME-DO-REPO/`.
+5. No Render, troque `CORS_ORIGINS` de `*` para `https://SEU-USUARIO.github.io` (mais seguro).
 
 ## 6. Variáveis do `.env`
 

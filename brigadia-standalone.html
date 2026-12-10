@@ -654,8 +654,13 @@ const API_URL = "https://brigadia-api.onrender.com";
 // Backend rodando no seu computador (uv run python app.py).
 const API_LOCAL = "http://127.0.0.1:5000";
 
-// Abrindo o site pelo Live Server ou localhost, usa automaticamente o backend local.
-const API = /^(localhost|127\.0\.0\.1|\[::1\]|)$/.test(location.hostname) ? API_LOCAL : API_URL;
+// Qual backend usar, conforme de onde o site foi aberto:
+//  - Live Server, localhost ou arquivo no PC  -> backend local
+//  - endereço do próprio Render (o backend também entrega o site) -> o mesmo endereço
+//  - GitHub Pages ou outro site               -> API_URL
+const API = /^(localhost|127\.0\.0\.1|\[::1\]|)$/.test(location.hostname) ? API_LOCAL
+  : location.hostname.endsWith(".onrender.com") ? location.origin
+  : API_URL;
 
 (function () {
   "use strict";

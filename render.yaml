@@ -5,10 +5,11 @@ services:
     name: brigadia-api
     runtime: python
     plan: free
-    rootDir: backend
+    # Sem pasta raiz definida: o repositório inteiro fica disponível, então o backend
+    # também entrega o site (pasta frontend/) no mesmo endereço do serviço.
     # Instala o uv e as dependências exatamente como no uv.lock
-    buildCommand: pip install uv && python -m uv sync --frozen --no-dev --python "$(which python)"
-    startCommand: .venv/bin/gunicorn -c gunicorn.conf.py app:app
+    buildCommand: cd backend && pip install uv && python -m uv sync --frozen --no-dev --python "$(which python)"
+    startCommand: cd backend && .venv/bin/gunicorn -c gunicorn.conf.py app:app
     healthCheckPath: /api/health
     envVars:
       - key: AI_PROVIDER
